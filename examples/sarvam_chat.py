@@ -4,7 +4,7 @@ from pathlib import Path
 from sarvamai import SarvamAI
 
 key = os.environ.get("SARVAM_API_KEY", "").strip()
-env_file = Path(__file__).with_name(".env")
+env_file = Path(__file__).resolve().parents[1] / ".env"
 if not key and env_file.is_file():
     for line in env_file.read_text(encoding="utf-8-sig").splitlines():
         name, _, value = line.partition("=")
