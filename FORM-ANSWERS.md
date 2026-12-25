@@ -14,4 +14,4 @@ HisabSaathi keeps the payment, the shopkeeper’s explanation, and the original 
 
 ## Home screen concept
 
-<img src="hisabsaathi-home-screen.png" alt="A sample ₹200 UPI payment awaiting a voice explanation, with ₹500 still pending for Ramesh" width="360">
+<img src="hisabsaathi-home-screen.png" alt="HisabSaathi dashboard with voice input, ₹300 pending for Ramesh and ₹2,000 due to Sharma Traders" width="360">
