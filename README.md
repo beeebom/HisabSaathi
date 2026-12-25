@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>Aapki dukaan ka digital saathi</strong><br>
-  A voice ledger for India's small shops
+  A smart memory ledger for India's small shops
 </p>
 
 <p align="center">
