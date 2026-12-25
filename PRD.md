@@ -47,9 +47,17 @@ One mobile-friendly screen, one shop, Hinglish voice input, and one flow for app
 - **Saaras** transcribes a short voice note or balance question. **Sarvam 105B** extracts the intent, customer reference and any date hint. The app checks the result against the saved entries and asks for a choice when needed. [Sarvam models and API overview](https://docs.sarvam.ai/api/getting-started/welcome)
 - Store customers, open credits, sample payments and confirmed allocations in SQLite. Store amounts in paise. Confirm the allocation and its uniqueness in one database transaction. Compute balances from saved entries; the model supplies neither payment status nor arithmetic.
 - Keep `SARVAM_API_KEY` on the server in the ignored `.env`. Use fictional records in the public repo and demo.
-- Later, a compatible merchant provider could supply verified payment events in place of the sample feed. Scanning the QR alone cannot confirm receipt. Provider access is still open. [NPCI UPI FAQ](https://www.npci.org.in/what-we-do/upi/faqs) · [Razorpay webhooks](https://razorpay.com/docs/webhooks)
 
 Inventory, supplier reconciliation, graph databases, WhatsApp reminders and spoken replies are outside this demo. The first decision after the demo is whether shopkeepers find it faster to explain a payment by voice than to select its purpose manually.
+
+## UPI QR integration plan
+
+1. **Receive the payment.** A customer scans the shop's UPI QR with their own payment app. For a live pilot, start with a reusable merchant QR from one provider whose API can report payments to BazaarMemory. Confirm the shop's access to that feature before choosing the provider. A QR scan starts the payment flow; a successful payment status comes from the merchant provider. [NPCI UPI FAQ](https://www.npci.org.in/what-we-do/upi/faqs)
+2. **Capture the provider record.** BazaarMemory receives the provider's signed webhook over HTTPS, verifies it using the provider's SDK or documented procedure, and accepts only successful payments for the connected merchant. Save the provider payment ID, amount in paise, payment time and status as an unallocated payment. Use the provider and payment ID together to ignore repeated deliveries. A pending or failed payment can't reduce a balance. [Razorpay webhooks](https://razorpay.com/docs/webhooks)
+3. **Propose the reason.** The shopkeeper opens the payment and says what it was for. Saaras transcribes the note and Sarvam 105B proposes a match from the shop's open credit entries. When more than one entry fits, the shopkeeper selects the right one. The amount and payment status come from the provider record.
+4. **Confirm and save.** Show the payment, customer, credit entry and remaining balance. On confirmation, store the link and its transcript so the shopkeeper can explain the balance later. If the shopkeeper cancels, the payment stays unallocated.
+
+**MVP boundary.** Use one labeled sample event with the same payment fields. Run Sarvam interpretation and confirmation for real. Live merchant onboarding, provider credentials, webhook verification and refunds or reversals belong to the live pilot. Verify those flows before using real payments.
 
 ## Two-person build plan
 
