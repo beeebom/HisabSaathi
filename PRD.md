@@ -67,6 +67,8 @@ Inventory, supplier reconciliation, graph databases, WhatsApp reminders and spok
 | **Teammate B — interface and demo** | Build the sample payment view, record-and-review flow, confirmation and balance history. Prepare setup instructions and record the demo. |
 | **Together — integration and submission** | Agree first on what the frontend sends for preview, confirmation and balance lookup. Connect the first end-to-end flow, test the ambiguous match and duplicate cases, then rehearse with the same seeded data. |
 
+**Start in parallel.** A defines three operations: preview a match, confirm it, and fetch a balance with its source entries. B builds the screens against sample responses while A connects Sarvam and SQLite. Use the same seeded ₹200 payment and ₹500 credit on both sides. The first joint milestone is a live Hinglish recording that produces a correct preview, a confirmed allocation and a ₹300 balance that survives a refresh. B then records that flow and handles the leaderboard update.
+
 ## Leaderboard and submission plan
 
 The leaderboard contributes **10%** of the final score and judges' review contributes **90%**. Sarvam's live page now lists no overall points cap. For tied scores, the earlier first project update or social post ranks higher. Use the live scoring table for point values. [Live leaderboard and points](https://www.sarvam.ai/year-end-hackathon#points)
