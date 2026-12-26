@@ -16,7 +16,7 @@
   <a href="#at-the-counter">Demo story</a> ·
   <a href="#qr-plan">QR integration</a> ·
   <a href="#sarvam">Sarvam toolkit</a> ·
-  <a href="#quickstart">Run the chat example</a> ·
+  <a href="#quickstart">Run the note preview</a> ·
   <a href="docs/PRD.md">Product plan</a> ·
   <a href="docs/FORM-ANSWERS.md">Hackathon answers</a>
 </p>
@@ -27,7 +27,7 @@ At a busy kirana counter, one customer buys groceries and another pays off an ol
 
 **HisabSaathi** is designed to keep a spoken explanation alongside the payment reference and the original credit entry. That gives the shopkeeper a way to check a balance, explain it to a customer and avoid collecting the same debt twice.
 
-> **What runs today** · The [Python example](examples/sarvam_chat.py) makes a live Sarvam 105B chat call. The following walkthrough illustrates the planned MVP using a sample payment. A live merchant connection comes later.
+> **What runs today** · The [chat example](examples/sarvam_chat.py) and the typed-note [payment preview](examples/payment_note.py) have made live Sarvam 105B calls. The preview also accepts short audio through Saaras v4, but that path has not been live-tested. It prints a sample ₹300 balance without saving a ledger entry. The full app and merchant connection remain planned.
 
 <a id="at-the-counter"></a>
 
@@ -100,12 +100,12 @@ flowchart TD
 
 ## 🧰 The Sarvam toolkit
 
-### 🟢 Working example &nbsp;·&nbsp; 🟣 Planned MVP
+### 🟢 Code in the repo &nbsp;·&nbsp; 🟣 Planned MVP
 
 | Product | Role in HisabSaathi |
 | :--- | :--- |
-| 🟢 **Sarvam 105B** | The chat example uses `sarvam-105b-conversations`. The planned matching step will extract the customer, payment purpose and date from the transcript. |
-| 🟣 **Saaras** | Transcribe short Hinglish notes and spoken balance questions, preserving the words the owner used. |
+| 🟢 **Sarvam 105B** | The chat example and a typed Hinglish note preview have been run live. The note preview asks `sarvam-105b-conversations` whether a note clearly describes Ramesh repaying old credit. |
+| 🟢 **Saaras v4** | The note preview sends a short audio file to `saaras:v4` in code-mixed mode with automatic language detection. This path still needs a live run. |
 
 ### 🟠 Ideas for later releases
 
@@ -125,7 +125,7 @@ flowchart TD
 
 <a id="quickstart"></a>
 
-## ⚡ Run the chat example
+## ⚡ Run the note preview
 
 Use Python 3.12 and a [Sarvam API key](https://docs.sarvam.ai/api/getting-started/quickstart). From the repository root, install the SDK version used for the first successful call.
 
@@ -139,8 +139,17 @@ Create a local `.env` file in the repository root beside `README.md` and paste y
 SARVAM_API_KEY=
 ```
 
+Try a typed Hinglish or Hindi note first. The sample record is fixed: `DEMO-042` is ₹200 and Ramesh has ₹500 of old credit. A clear repayment note should preview ₹300; an unrelated note should stay unallocated. The model's suggestion is never saved.
+
 ```sh
-python examples/sarvam_chat.py
+python examples/payment_note.py --text "Ye Ramesh bhai ke kal ke udhaar ka hai"
+python examples/payment_note.py --text "रमेश ने पुराने उधार के लिए भुगतान किया"
 ```
 
-The script asks for a short greeting and prints the reply. Our first live run returned **Hello!** The wording can vary.
+For speech, record a note of at most 30 seconds in a [Saaras supported language](https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/how-to/specify-language-codes). It detects the language and prints the transcript before the suggested match. Supported audio formats include WAV, MP3, M4A and WebM.
+
+```sh
+python examples/payment_note.py --audio path/to/note.wav
+```
+
+The original live-verified greeting remains available with `python examples/sarvam_chat.py`. The preview is an early API demo; matching against stored entries, confirmation, duplicate protection and balance history are the next build steps.
