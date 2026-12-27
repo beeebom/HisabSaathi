@@ -10,7 +10,7 @@ Use the examples in [the shared API contract](ARCHITECTURE.md) as fixtures on bo
 
 ## Build order for December 27–30
 
-The dates are targets. Finish the payment flow first so every product operates on the same fictional transaction. The typed Hinglish 105B example has run live. The Saaras audio path has a mocked test. Translation, playback and document extraction still need live checks.
+The dates are targets. Finish the payment flow first so every product operates on the same fictional transaction. The CLI matched a typed Hinglish note with 105B. Translate and Bulbul generated Hindi and Marathi balance receipts. Saaras transcribed the Marathi sample, and 105B left the payment unallocated. The saved ledger, browser flow and Document AI trial remain open. [Run the examples and play the samples](../README.md).
 
 | Target | Satya builds on backend | Aditya builds on frontend | Demonstrate before moving on |
 | --- | --- | --- | --- |

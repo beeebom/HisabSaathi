@@ -1,4 +1,4 @@
-﻿# HisabSaathi development architecture
+# HisabSaathi development architecture
 
 **First release:** a local, single-shop demo. A shopkeeper links fictional payment DEMO-042 (₹200) to Ramesh’s credit (₹500), confirms once, then reopens the app and asks why ₹300 remains. Today the Python example can preview a typed Hinglish note. The design below is the shared implementation target.
 
@@ -33,10 +33,10 @@ Build toward four product integrations in the same customer journey. A recording
 
 | Product and server-side SDK call | Input and output | Current evidence |
 | --- | --- | --- |
-| Saaras v4, speech_to_text.transcribe | Send the uploaded file, model saaras:v4 and mode codemix. Return transcript and detected language_code. Let the owner correct text before preview. | CLI integration and mocked audio test. Live speech check pending. |
+| Saaras v4, speech_to_text.transcribe | Send the uploaded file, model saaras:v4 and mode codemix. Return transcript and detected language_code. Let the owner correct text before preview. | Transcribed the generated Marathi receipt live and detected mr-IN. A shopkeeper recording remains to test. |
 | Sarvam 105B, chat.completions_v2 | Send the reviewed note and request structured intent, customer name and optional date hint from sarvam-105b-conversations. Accept only known intents and validate field types. Unclear replies go to review. Resolve names and dates against the shop ledger. | The simpler CLI match ran live in Hinglish. Structured extraction remains to build. |
-| Sarvam Translate, text.translate | Translate the receipt phrase “Remaining balance” from en-IN to the selected language using sarvam-translate:v1. Read translated_text. Combine the translated label with the stored customer name and formatted amount. Reuse a successful translation for the same label and language. | SDK method checked. Live translation pending. |
-| Bulbul, text_to_speech.convert | Send the assembled receipt text, selected language_code, model bulbul:v3, speaker shubh and output_audio_codec wav. Decode the returned base64 audio before serving it to the browser. | SDK method checked. Live pronunciation and playback pending. |
+| Sarvam Translate, text.translate | Translate the receipt phrase “Remaining balance” from en-IN to the selected language using sarvam-translate:v1. Read translated_text. Combine the translated label with the stored customer name and formatted amount. Reuse a successful translation for the same label and language. | Live CLI runs translated the receipt label into Hindi and Marathi. |
+| Bulbul, text_to_speech.convert | Send the assembled receipt text, selected language_code, model bulbul:v3, speaker shubh and output_audio_codec wav. Decode the returned base64 audio before serving it to the browser. | Generated Hindi and Marathi WAV receipts live. Browser playback and listener review remain to test. |
 
 All provider calls use the server’s existing Sarvam key. Only fictional shop data is needed for the demo. Start with English, Hindi and Marathi receipt output. Hinglish is an input example. Enable each output language after someone checks a real receipt in that language. [Sarvam model documentation](https://docs.sarvam.ai/api/getting-started/welcome)
 
