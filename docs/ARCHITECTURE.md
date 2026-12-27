@@ -6,6 +6,40 @@
 
 Use Python 3.12, the existing pinned Sarvam SDK, standard-library SQLite and a loopback HTTP server for the demo. The browser calls relative `/api` URLs with `fetch`. This keeps the key server-side, requires no new packages, and gives both developers a boundary they can test independently. Only serve files under `web/`. Keep the database and root .env outside that directory. Public deployment and a verified merchant feed require a separate design.
 
+## System flow
+
+~~~mermaid
+flowchart LR
+  Owner[Shopkeeper] --> UI[Mobile HTML/CSS/JS] --> API[Python API]
+  API --> STT[Saaras] --> Edit[Editable transcript]
+  Edit --> Interpret[Sarvam 105B]
+  API -->|Typed note| Interpret
+  Interpret --> Rules[Validate hints and query eligible credits]
+  Rules --> Review[Owner reviews and confirms]
+  Review -->|Python transaction| DB[(SQLite)]
+  DB --> Answer[Balance and supporting history] --> UI
+~~~
+
+Saaras supplies words; the owner can correct them. The model supplies intent, a customer reference and a date hint from those words. Resolve relative hints against the simulated payment context. Identifiers, dates, amounts and final balances come from server records. Reject invalid model fields. On malformed output ask for clarification; on timeout return 503 with retry. Neither path can confirm.
+
+## User and payment state
+
+~~~mermaid
+flowchart LR
+  Payment --> Explain --> Review
+  Review -->|One match| Confirm
+  Review -->|Choose an eligible entry| Confirm
+  Review -->|Clarify or retry| Explain
+  Review -->|Cancel| Payment
+  Confirm -->|Cancel| Payment
+  Confirm -->|Committed once| Done
+  Confirm -->|Stale| Payment
+~~~
+
+The UI displays Payment → Explain → Review → Confirm → Done. Pending and allocated are persistent payment states. The match, choose and review states describe a temporary suggestion. Only confirmation changes the ledger. Show loading and disable repeat submits while a request is pending. Recover an uncertain result by reloading the payment. Display amounts from the server and use payment lookup for the repayment amount on the review card.
+
+Adity owns one browser API adapter. Fixture mode uses the documented payloads and displays a sample-mode label. Live mode uses same-origin HTTP and surfaces errors; never switch to fixtures on a failed request. Use synthetic data on a persistent volume and HTTPS for shared mobile microphone testing. The shared Sarvam client keeps the key in server configuration and redacts secrets from errors. Deployment and browser mode selection remain to implement.
+
 ## Shared HTTP contract
 
 IDs are opaque strings. All amounts are integer paise. A credit balance belongs to one entry and a customer balance sums that customer’s entries. Use JSON except for recorded audio. These are proposed endpoints to implement.
@@ -29,7 +63,7 @@ Errors use `{"error":"stale_preview","message":"Payment or credit changed. Previ
 
 ## Sarvam integration contract
 
-Build toward four product integrations in the same customer journey. A recording becomes a reviewed repayment, and the shopkeeper can read or hear the confirmed receipt in a chosen language. The leaderboard reviews actual product use in public code. It contributes 10% of the final score. Record a successful live example for each claimed feature. Multiple languages through one API demonstrate language coverage; the organizer determines the points. [Official scoring](https://www.sarvam.ai/year-end-hackathon#points)
+Saaras and 105B are core. Receipt translation and playback are P2. A recording becomes a reviewed repayment, and the shopkeeper can read or hear the confirmed receipt in a chosen language. The leaderboard reviews actual product use in public code. It contributes 10% of the final score. Record a successful live example for each claimed feature. Multiple languages through one API demonstrate language coverage; the organizer determines the points. [Official scoring](https://www.sarvam.ai/year-end-hackathon#points)
 
 | Product and server-side SDK call | Input and output | Current evidence |
 | --- | --- | --- |
@@ -40,7 +74,7 @@ Build toward four product integrations in the same customer journey. A recording
 
 All provider calls use the server’s existing Sarvam key. Only fictional shop data is needed for the demo. Start with English, Hindi and Marathi receipt output. Hinglish is an input example. Enable each output language after someone checks a real receipt in that language. [Sarvam model documentation](https://docs.sarvam.ai/api/getting-started/welcome)
 
-### Receipt routes
+### Optional P2 receipt routes
 
 Both routes are read-only operations on the ledger. They work after a page refresh with the customer ID returned by payment lookup. The server formats rupees from integer paise and preserves fractional rupees when present.
 
@@ -51,8 +85,10 @@ Both routes are read-only operations on the ledger. They work after a page refre
 
 Reject unsupported language codes with 400 and unknown customers with 404. If translation or synthesis fails, return 503 using the shared JSON error envelope. The browser retains the original balance and source entries and offers retry. Retrying playback must never submit a confirmation.
 
-### Optional fifth product after the four live checks
+## Confirmation and error details
 
-A shopkeeper with an old paper khata could photograph an entry instead of typing it. Sarvam Document AI supports document extraction. First test one fictional, legible khata scan with the account and inspect the returned name and amount against the page. If the extraction works and time remains, display the scan beside an editable draft. A separate reviewed import contract is required before saving new credits. This experiment earns a place in the demo only after the team can show a real result. [Document AI overview](https://docs.sarvam.ai/api/getting-started/welcome)
+Use SQLite foreign keys, positive integer-paise checks and one allocation per payment. Seed once. Start a write transaction before checking an existing allocation. A retry for its original credit returns the existing 200 receipt; a different target returns 409. For a pending payment recheck its status, preview expiry, payment binding, selected candidate membership, credit existence and shown versus current outstanding amount under that same lock. Reject nonpositive or excessive amounts. Commit the allocation and its note together; roll back on any failure. Never accept monetary overrides in request JSON.
 
-See the [team work plan](TEAM-PLAN.md) for ownership, acceptance checks and merge order.
+Missing resources return 404; a changed or expired selection returns 409. Reject malformed JSON, blank notes, missing IDs and unexpected amount fields with 400. Return the existing error/message envelope. After a successful confirm, fetch the balance endpoint for the authoritative amount and entries; the confirm payload stays compatible. Questions resolve a customer then use this same read path. Both fixture and live modes must exercise these response shapes.
+
+See [team plan](TEAM-PLAN.md) for release gates. Document extraction and merchant integration are outside V1.

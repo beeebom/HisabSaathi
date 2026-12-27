@@ -14,11 +14,11 @@
 
 <p align="center">
   <a href="#at-the-counter">Demo story</a> ·
-  <a href="#qr-plan">QR integration</a> ·
-  <a href="#sarvam">Sarvam toolkit</a> ·
+  <a href="docs/TEAM-PLAN.md">Team and release gates</a> ·
+
   <a href="#quickstart">Run the note preview</a> ·
   <a href="docs/PRD.md">Product plan</a> ·
-  <a href="docs/ARCHITECTURE.md">Architecture and team assignments</a> ·
+  <a href="docs/ARCHITECTURE.md">API and architecture</a> ·
   <a href="docs/FORM-ANSWERS.md">Hackathon answers</a>
 </p>
 
@@ -49,7 +49,7 @@ python examples/payment_note.py --audio docs/receipt-mr.wav
 
 <a id="at-the-counter"></a>
 
-## 🎙️ At the counter
+## 🎙️ At the counter · planned mobile walkthrough
 
 <img align="right" width="285" src="docs/images/hisabsaathi-home-screen.png" alt="Home screen concept showing the microphone, a ₹300 balance for Ramesh and a supplier reminder">
 
@@ -81,64 +81,6 @@ After confirmation, the answer includes the entries behind it.
 | Today · UPI repayment | `DEMO-042` | −₹200 |
 | **Still owed** | | **₹300** |
 
-<a id="qr-plan"></a>
-
-## 📲 From QR soundbox to khata
-
-In the live pilot, the shopkeeper would keep using a compatible QR machine or soundbox. HisabSaathi would receive payment details through the merchant’s payment provider. A successful provider event establishes that money arrived. The shopkeeper explains what it was for.
-
-```mermaid
-flowchart TD
-    A["📲 Customer pays at the shop QR"] --> B["Verify the provider event"]
-    B --> C["Save payment ID, amount and time"]
-    C --> D["🎙️ Shopkeeper adds a voice note"]
-    D --> E["Saaras transcribes the note"]
-    E --> F["Sarvam 105B identifies the customer and date"]
-    F --> G{"One matching credit entry?"}
-    G -->|Yes| H["Preview the new balance"]
-    G -->|No| I["Ask the shopkeeper to clarify"]
-    I --> H
-    H -->|Confirm| J["Save the link once and update the khata"]
-    H -->|Cancel| K["Keep the payment unallocated"]
-    style A fill:#FDE68A,stroke:#B45309,color:#422006
-    style D fill:#DDD6FE,stroke:#7C3AED,color:#2E1065
-    style F fill:#BFDBFE,stroke:#2563EB,color:#172554
-    style J fill:#A7F3D0,stroke:#059669,color:#022C22
-```
-
-**How the ledger stays accurate**
-
-- Verify the payment provider’s signature and merchant account before accepting a successful payment. Keep the payment reference even if the shopkeeper decides to match it later.
-- If two customers share a name, show both entries. If no entry fits or the amount exceeds the debt, leave the payment unallocated.
-- Use the model to interpret speech. Calculate balances in integer paise from confirmed ledger entries. Enforce a unique provider and payment ID pair so a retry cannot credit the same payment twice.
-
-[QR integration plan](docs/PRD.md#upi-qr-integration-plan) · [UPI payment flow](https://www.npci.org.in/what-we-do/upi/faqs) · [Provider webhook example](https://razorpay.com/docs/webhooks)
-
-<a id="sarvam"></a>
-
-## 🧰 The Sarvam toolkit
-
-### 🟢 Code in the repo &nbsp;·&nbsp; 🟣 Planned MVP
-
-| Product | Role in HisabSaathi |
-| :--- | :--- |
-| 🟢 **Sarvam 105B** | The chat example and a typed Hinglish note preview have been run live. The note preview asks `sarvam-105b-conversations` whether a note clearly describes Ramesh repaying old credit. |
-| 🟢 **Saaras v4** | The note preview sends a short audio file to `saaras:v4` in code-mixed mode with automatic language detection. Verified live with the generated Marathi receipt linked above. |
-
-### 🟠 Ideas for later releases
-
-| Product | What we could try at the shop |
-| :--- | :--- |
-| 🧾 **Document AI** | Extract item quantities and rates from a supplier bill and compare them with a spoken quote. |
-| 📝 **Dictate** | Turn a longer closing-time recording into a clean note for the next shift. |
-| 🧭 **Sarvam Prism** | Test whether a note describes a sale, repayment or supplier expense. Use uncertain classifications to ask a follow-up question. |
-| 🧪 **Token Factory** | Compare open-weight models on the same fictional shop conversations, measuring how often each identifies the correct customer and date. |
-| ☎️ **Voice Agents** | Let an authenticated owner ask follow-up questions about a balance over a call. |
-| 🎬 **Content Studio** | Dub the shopkeeper onboarding walkthrough into regional languages. |
-| 📋 **Cowork** | Prepare a closing-time list of unmatched payments for the owner to review. |
-
-[Explore Sarvam’s APIs](https://docs.sarvam.ai/api/getting-started/welcome) · [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon)
-
 <a id="quickstart"></a>
 
 ## ⚡ Run the note preview
@@ -169,3 +111,23 @@ python examples/payment_note.py --audio path/to/note.wav
 ```
 
 The original live-verified greeting remains available with `python examples/sarvam_chat.py`. The preview is an early API demo; matching against stored entries, confirmation, duplicate protection and balance history are the next build steps.
+
+## V1 development and tests
+
+Use Python 3.12 with the SDK above. Copy the blank [.env.example](.env.example) to .env only on a fresh checkout and configure SARVAM_API_KEY locally. Keep the key on the server. To exercise the existing examples offline through mocks:
+
+~~~sh
+python -m unittest discover -s tests -v
+~~~
+
+The mobile app, HTTP server and database seed/reset command are pending. Running app.py prints a setup message. The CLI uses fictional sample values and does not create a database. For V1, Satyam will provide a disposable demo database reset command and idempotent seed; Adity will provide explicit fixture and live browser modes. Fixture responses follow the API contract. Live mode must surface service failures. Publish the final run, reset and mode-selection commands here once implemented.
+
+Once a local HTTP implementation exists, start it against an isolated fresh demo seed with a repeatable interpreter response for the canonical note. Set HISAB_TEST_PORT to its loopback port to opt into the integration tests. **Reset to the fresh fixture before each command**; the journey test confirms the synthetic payment.
+
+~~~powershell
+$env:HISAB_TEST_PORT = '8000'
+python tests/test_v1_http.py V1Journey.test_invalid_confirmation
+python tests/test_v1_http.py V1Journey.test_journey_and_retries
+~~~
+
+Use only fictional data for public testing; verify HTTPS microphone permission and persistence before sharing a mobile demo. See the [release gates and ownership](docs/TEAM-PLAN.md).
