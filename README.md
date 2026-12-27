@@ -18,6 +18,7 @@
   <a href="#sarvam">Sarvam toolkit</a> ·
   <a href="#quickstart">Run the note preview</a> ·
   <a href="docs/PRD.md">Product plan</a> ·
+  <a href="docs/ARCHITECTURE.md">Architecture and team assignments</a> ·
   <a href="docs/FORM-ANSWERS.md">Hackathon answers</a>
 </p>
 
