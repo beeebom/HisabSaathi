@@ -9,7 +9,7 @@
   <img alt="Sarvam AI Year-End Hackathon" src="https://img.shields.io/badge/Sarvam_AI-Year--End_Hackathon-7042CF?style=for-the-badge">
   <img alt="Track: Save More Money" src="https://img.shields.io/badge/Track-Save_More_Money-087960?style=for-the-badge">
   <img alt="Python" src="https://img.shields.io/badge/Python-306998?style=for-the-badge&logo=python&logoColor=white">
-  <img alt="Stage: Prototype" src="https://img.shields.io/badge/Stage-Prototype-C34D16?style=for-the-badge">
+  <img alt="Development: Building" src="https://img.shields.io/badge/Development-Building-C34D16?style=for-the-badge">
 </p>
 
 <p align="center">
@@ -28,7 +28,24 @@ At a busy kirana counter, one customer buys groceries and another pays off an ol
 
 **HisabSaathi** is designed to keep a spoken explanation alongside the payment reference and the original credit entry. That gives the shopkeeper a way to check a balance, explain it to a customer and avoid collecting the same debt twice.
 
-> **What runs today** · The [chat example](examples/sarvam_chat.py) and the typed-note [payment preview](examples/payment_note.py) have made live Sarvam 105B calls. The preview also accepts short audio through Saaras v4, but that path has not been live-tested. It prints a sample ₹300 balance without saving a ledger entry. The full app and merchant connection remain planned.
+### Building milestone · December 27
+
+A shopkeeper can preview a fictional repayment and listen to a sample balance in Hindi or Marathi. These two CLI examples use the same fictional ₹500 credit and ₹200 payment. Confirmation and persistent ledger history are upcoming milestones.
+
+| Product | Reproducible evidence |
+| --- | --- |
+| Sarvam 105B | [Payment note preview](examples/payment_note.py) matched a typed Hinglish repayment. A spoken balance statement returned “Needs review.” |
+| Saaras v4 | The same preview transcribed the generated Marathi receipt as “रमेश, उर्वरित शिल्लक ₹300.” and detected mr-IN. |
+| Sarvam Translate | [Receipt example](examples/receipt.py) translated “Remaining balance” as “शेष राशि” in Hindi and “उर्वरित शिल्लक” in Marathi. The sample amount comes from Python. |
+| Bulbul v3 | Listen to the generated speech: [Hindi WAV](docs/receipt-hi.wav) · [Marathi WAV](docs/receipt-mr.wav). |
+
+After the [SDK and key setup](#quickstart), run these from the repository root. Choose a new output filename each time.
+
+~~~sh
+python examples/receipt.py hi-IN receipt-hi-demo.wav
+python examples/receipt.py mr-IN receipt-mr-demo.wav
+python examples/payment_note.py --audio docs/receipt-mr.wav
+~~~
 
 <a id="at-the-counter"></a>
 
@@ -106,14 +123,12 @@ flowchart TD
 | Product | Role in HisabSaathi |
 | :--- | :--- |
 | 🟢 **Sarvam 105B** | The chat example and a typed Hinglish note preview have been run live. The note preview asks `sarvam-105b-conversations` whether a note clearly describes Ramesh repaying old credit. |
-| 🟢 **Saaras v4** | The note preview sends a short audio file to `saaras:v4` in code-mixed mode with automatic language detection. This path still needs a live run. |
+| 🟢 **Saaras v4** | The note preview sends a short audio file to `saaras:v4` in code-mixed mode with automatic language detection. Verified live with the generated Marathi receipt linked above. |
 
 ### 🟠 Ideas for later releases
 
 | Product | What we could try at the shop |
 | :--- | :--- |
-| 🔊 **Bulbul** | Read back “Ramesh ke ₹300 baaki hain” when the owner asks for an audio answer. |
-| 🌐 **Mayura / Sarvam Translate** | Translate or transliterate a balance explanation into the customer’s preferred language. |
 | 🧾 **Document AI** | Extract item quantities and rates from a supplier bill and compare them with a spoken quote. |
 | 📝 **Dictate** | Turn a longer closing-time recording into a clean note for the next shift. |
 | 🧭 **Sarvam Prism** | Test whether a note describes a sale, repayment or supplier expense. Use uncertain classifications to ask a follow-up question. |
