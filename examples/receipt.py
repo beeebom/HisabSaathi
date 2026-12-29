@@ -7,17 +7,27 @@ from pathlib import Path
 
 from sarvamai import SarvamAI
 
-from payment_note import api_key
+if __package__:
+    from .payment_note import api_key
+else:
+    from payment_note import api_key
+
+LANGUAGES = (
+    "bn-IN", "gu-IN", "hi-IN", "kn-IN", "ml-IN",
+    "mr-IN", "od-IN", "pa-IN", "ta-IN", "te-IN",
+)
 
 
-def receipt(client, language):
+def receipt(client, language, customer="Ramesh", balance_paise=30000):
     label = client.text.translate(
         input="Remaining balance", source_language_code="en-IN",
         target_language_code=language, model="sarvam-translate:v1",
     ).translated_text.strip()
     if not label:
         raise ValueError("Empty receipt translation")
-    text = f"Ramesh. {label}: ₹{500 - 200}."
+    rupees, paise = divmod(balance_paise, 100)
+    amount = f"{rupees}.{paise:02d}" if paise else str(rupees)
+    text = f"{customer}. {label}: ₹{amount}."
     result = client.text_to_speech.convert(
         text=text, language_code=language, model="bulbul:v3",
         speaker="shubh", output_audio_codec="wav",
@@ -30,7 +40,7 @@ def receipt(client, language):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("language", choices=["hi-IN", "mr-IN"])
+    parser.add_argument("language", choices=LANGUAGES)
     parser.add_argument("output", type=Path, help="New WAV file")
     args = parser.parse_args()
     key = api_key()

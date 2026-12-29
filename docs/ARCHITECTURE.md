@@ -1,10 +1,12 @@
 # HisabSaathi development architecture
 
-**First release:** a local, single-shop demo. A shopkeeper links fictional payment DEMO-042 (₹200) to Ramesh’s credit (₹500), confirms once, then reopens the app and asks why ₹300 remains. Today the Python example can preview a typed Hinglish note. The design below is the shared implementation target.
+**First release:** a local, single-shop demo. A shopkeeper links fictional payment DEMO-042 (₹200) to Ramesh’s credit (₹500), confirms once, then reopens the app and asks why ₹300 remains. Phase 1 serves the SQLite payment and balance reads. The Python CLI example previews a typed Hinglish note.
 
 ## Runtime
 
-Use Python 3.12, the existing pinned Sarvam SDK, standard-library SQLite and a loopback HTTP server for the demo. The browser calls relative `/api` URLs with `fetch`. This keeps the key server-side, requires no new packages, and gives both developers a boundary they can test independently. Only serve files under `web/`. Keep the database and root .env outside that directory. Public deployment and a verified merchant feed require a separate design.
+The hosted home page opens a sign-in-free fictional repayment. The visitor sends the explanation to Saaras and 105B through the hosted Worker, reviews the seeded ₹500 credit, and confirms the sample. The browser stores the confirmation locally and shows both entries when reopened on that browser. The public endpoints share a daily allowance of 60 Sarvam requests. The separate `/shop` route continues to require account identity for its private ledger.
+
+Use Python 3.12, the existing pinned Sarvam SDK, standard-library SQLite and a loopback HTTP server for the demo. The browser calls relative `/api` URLs with `fetch`. Keep the key server-side and serve static files only from `web/` once the browser UI is implemented. Keep the database and root `.env` outside that directory. Public deployment and a verified merchant feed require a separate design.
 
 ## System flow
 
@@ -38,11 +40,11 @@ flowchart LR
 
 The UI displays Payment → Explain → Review → Confirm → Done. Pending and allocated are persistent payment states. The match, choose and review states describe a temporary suggestion. Only confirmation changes the ledger. Show loading and disable repeat submits while a request is pending. Recover an uncertain result by reloading the payment. Display amounts from the server and use payment lookup for the repayment amount on the review card.
 
-Adity owns one browser API adapter. Fixture mode uses the documented payloads and displays a sample-mode label. Live mode uses same-origin HTTP and surfaces errors; never switch to fixtures on a failed request. Use synthetic data on a persistent volume and HTTPS for shared mobile microphone testing. The shared Sarvam client keeps the key in server configuration and redacts secrets from errors. Deployment and browser mode selection remain to implement.
+Build the browser against the local API using the seeded sample data. Label the fictional payment and surface API errors in the page. Use synthetic data on a persistent volume and HTTPS for remote mobile microphone testing. The Sarvam client keeps the key in server configuration and redacts secrets from errors.
 
 ## Shared HTTP contract
 
-IDs are opaque strings. All amounts are integer paise. A credit balance belongs to one entry and a customer balance sums that customer’s entries. Use JSON except for recorded audio. These are proposed endpoints to implement.
+IDs are opaque strings. All amounts are integer paise. A credit balance belongs to one entry and a customer balance sums that customer’s entries. Use JSON except for recorded audio. Payment and balance reads, typed preview and confirmation are implemented. Preview tokens expire after five minutes. Live mode connects Saaras transcription and structured 105B interpretation to the same ledger. Questions resolve a single customer and load their balance and source entries.
 
 | Operation | Request | Successful response (HTTP 200) |
 | --- | --- | --- |
@@ -68,7 +70,7 @@ Saaras and 105B are core. Receipt translation and playback are P2. A recording b
 | Product and server-side SDK call | Input and output | Current evidence |
 | --- | --- | --- |
 | Saaras v4, speech_to_text.transcribe | Send the uploaded file, model saaras:v4 and mode codemix. Return transcript and detected language_code. Let the owner correct text before preview. | Transcribed the generated Marathi receipt live and detected mr-IN. A shopkeeper recording remains to test. |
-| Sarvam 105B, chat.completions_v2 | Send the reviewed note and request structured intent, customer name and optional date hint from sarvam-105b-conversations. Accept only known intents and validate field types. Unclear replies go to review. Resolve names and dates against the shop ledger. | The simpler CLI match ran live in Hinglish. Structured extraction remains to build. |
+| Sarvam 105B, chat.completions_v2 | Send the reviewed note and request structured intent, customer name and optional date hint from sarvam-105b-conversations. Accept only known intents and validate field types. Unclear replies go to review. Resolve names and dates against the shop ledger. | The simpler CLI match ran live in Hinglish. The live HTTP flow matched a typed Hinglish repayment and resolved the follow-up balance question. |
 | Sarvam Translate, text.translate | Translate the receipt phrase “Remaining balance” from en-IN to the selected language using sarvam-translate:v1. Read translated_text. Combine the translated label with the stored customer name and formatted amount. Reuse a successful translation for the same label and language. | Live CLI runs translated the receipt label into Hindi and Marathi. |
 | Bulbul, text_to_speech.convert | Send the assembled receipt text, selected language_code, model bulbul:v3, speaker shubh and output_audio_codec wav. Decode the returned base64 audio before serving it to the browser. | Generated Hindi and Marathi WAV receipts live. Browser playback and listener review remain to test. |
 
@@ -89,6 +91,6 @@ Reject unsupported language codes with 400 and unknown customers with 404. If tr
 
 Use SQLite foreign keys, positive integer-paise checks and one allocation per payment. Seed once. Start a write transaction before checking an existing allocation. A retry for its original credit returns the existing 200 receipt; a different target returns 409. For a pending payment recheck its status, preview expiry, payment binding, selected candidate membership, credit existence and shown versus current outstanding amount under that same lock. Reject nonpositive or excessive amounts. Commit the allocation and its note together; roll back on any failure. Never accept monetary overrides in request JSON.
 
-Missing resources return 404; a changed or expired selection returns 409. Reject malformed JSON, blank notes, missing IDs and unexpected amount fields with 400. Return the existing error/message envelope. After a successful confirm, fetch the balance endpoint for the authoritative amount and entries; the confirm payload stays compatible. Questions resolve a customer then use this same read path. Both fixture and live modes must exercise these response shapes.
+Missing resources return 404. A changed or expired selection returns 409. Reject malformed JSON, blank notes, missing IDs and unexpected amount fields with 400. Return the existing error/message envelope. After a successful confirm, fetch the balance endpoint for the authoritative amount and entries. Questions resolve a customer then use this same read path.
 
-See [team plan](TEAM-PLAN.md) for release gates. Document extraction and merchant integration are outside V1.
+See the [solo build plan](TEAM-PLAN.md) for release gates. Document extraction and merchant integration are outside V1.

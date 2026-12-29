@@ -1,4 +1,4 @@
-﻿# HisabSaathi V1 · Save More Money
+# HisabSaathi V1 · Save More Money
 
 **User:** A kirana shopkeeper with an open customer khata and several same-value payments. A payment reference tells the owner that money arrived. The owner's explanation identifies which groceries bought on credit it pays for.
 
@@ -6,7 +6,7 @@
 
 ## At the counter
 
-1. Open **Sample payment DEMO-042**. Ramesh (cu1) owes ₹500 for groceries (cr1, 2026-12-26 in the agreed fixture). The fictional ₹200 payment is pending. These are contract fixtures; a seed script is still required.
+1. Open **Sample payment DEMO-042**. Ramesh (cu1) owes ₹500 for groceries (cr1, 2026-12-26 in the fixture). The fictional ₹200 payment starts pending. The app seeds these records on first startup.
 2. Say “Ye Ramesh bhai ke kal ke udhaar ka hai.” Read and edit the transcript, or type the explanation. Review customer, credit date, description, outstanding amount, payment and proposed remainder.
 3. Choose an entry if several fit. Clarify if none fits. Confirm to record the payment, or cancel to leave ₹500 outstanding.
 4. Reopen the app and ask “Ramesh ka kitna udhaar baaki hai, aur kyun?” Show the ₹500 credit and ₹200 repayment behind the ₹300 balance.
@@ -17,7 +17,7 @@ P0 covers one fictional shop, one mobile journey, a simulated payment feed, matc
 
 Defer live UPI, payment initiation, merchant onboarding, webhooks, payment verification, inventory, suppliers, WhatsApp, analytics and multiple shops. A real merchant pilot requires separate security, privacy, authentication and payment verification assessment.
 
-The CLI previously demonstrated Hinglish interpretation, Marathi speech transcription and Hindi/Marathi sample receipts. The HTTP API, migrations, seed/reset, mobile UI and deployed V1 are outstanding. See [architecture](ARCHITECTURE.md) for the wire contract and [team plan](TEAM-PLAN.md) for owners and test status.
+The CLI previously demonstrated Hinglish interpretation, Marathi speech transcription and Hindi/Marathi sample receipts. The local browser supports typed sample notes, preview, confirmation and persistent balance history. See the [architecture](ARCHITECTURE.md) for the wire contract and the [solo build plan](TEAM-PLAN.md) for remaining phases and release checks.
 
 ## Release acceptance
 

@@ -1,3 +1,6 @@
 /.env
 __pycache__/
 *.pyc
+/.venv-graphify/
+/graphify-out/
+/hisabsaathi.sqlite3*
