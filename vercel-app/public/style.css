@@ -24,7 +24,7 @@ button,a,input,select,textarea{outline-offset:4px}
 .plain{background:transparent;color:var(--purple)}
 button:disabled{opacity:.6;cursor:wait}
 .text-link{color:var(--purple);font-weight:650;padding:.5rem 0}
-.hero{display:grid;grid-template-columns:1.25fr .9fr;gap:clamp(2rem,7vw,6.5rem);align-items:center;padding:clamp(3.4rem,9vw,8rem) 0}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,5vw,5rem);align-items:center;padding:clamp(3rem,6vw,5.5rem) 0}
 .eyebrow,.card-top>span:first-child{font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;font-weight:760;color:var(--purple);margin:0 0 .85rem}
 h1,h2,h3,p,dl,dd{margin:0}
 h1{font-size:clamp(2.6rem,5.9vw,5.25rem);line-height:1.01;letter-spacing:-.075em;font-weight:760}
@@ -32,7 +32,12 @@ h1{font-size:clamp(2.6rem,5.9vw,5.25rem);line-height:1.01;letter-spacing:-.075em
 h1 em{color:var(--purple);font-style:normal}
 .lede{font-size:clamp(1rem,1.6vw,1.2rem);color:var(--sub);max-width:33rem;margin:1.35rem 0 1.65rem}
 .micro{color:var(--sub);font-size:.85rem;margin-top:.85rem}
-.hero-card{background:linear-gradient(150deg,#241932,#161120 70%);border:1px solid #453457;border-radius:16px;box-shadow:0 24px 70px #08060a88;padding:clamp(1.15rem,3.4vw,2rem)}
+.hero-visual{position:relative;padding:0 0 3.3rem 2.8rem}
+.hero-visual>img{display:block;width:100%;height:clamp(330px,36vw,470px);object-fit:cover;object-position:center;border-radius:20px;border:1px solid #453457}
+.hero-card{position:absolute;bottom:0;left:0;width:min(330px,80%);background:#1c1527f7;border:1px solid #62487b;border-radius:14px;box-shadow:0 18px 55px #08060acc;padding:1.1rem}
+.hero-card .voice-line{margin-top:.85rem}
+.hero-card .receipt-row{padding:.55rem 0}
+.hero-card .receipt-total strong{font-size:1.5rem}
 .card-top,.receipt-row,.receipt-total,.panel-head,.workspace-title,.payment-header,.history-total{display:flex;justify-content:space-between;align-items:center;gap:1rem}
 .card-top>span:first-child{margin:0}
 .tag{display:inline-flex;align-items:center;gap:.42rem;border-radius:6px;background:#2b2038;color:#e0c8ff;padding:.22rem .5rem;font-size:.78rem;white-space:nowrap}
@@ -60,6 +65,11 @@ h1 em{color:var(--purple);font-style:normal}
 .workspace-title{margin-bottom:1.8rem;align-items:flex-end;flex-wrap:wrap}
 .workspace-title h1{font-size:clamp(2.35rem,4.5vw,3.6rem)}
 .workspace-title p:not(.eyebrow){margin-top:.45rem}
+.ledger-guide{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;overflow:hidden;background:#463451;border:1px solid #463451;border-radius:10px;margin-bottom:1rem}
+.ledger-guide>div{background:#1d1728;padding:.8rem 1rem}
+.ledger-guide strong,.ledger-guide span{display:block}
+.ledger-guide strong{font-size:.9rem;color:#eadbff}
+.ledger-guide span{font-size:.8rem;color:var(--sub)}
 .dashboard{display:grid;grid-template-columns:minmax(250px,.82fr) minmax(0,1.55fr);gap:1.2rem;align-items:start}
 .accounts{display:grid;gap:1.2rem}
 .panel,dialog{border:1px solid var(--edge);background:var(--panel);border-radius:12px;min-width:0}
@@ -113,5 +123,5 @@ dialog::backdrop{background:#08060bb8}
 dialog form,dialog #form-error{margin:1rem 1.2rem}
 dialog input{margin-bottom:.85rem}
 @media(max-width:780px){.hero,.story,.integration,.dashboard{grid-template-columns:1fr}.hero{gap:1.8rem}.accounts{grid-template-columns:repeat(2,minmax(0,1fr))}.work{grid-row:1}.story{padding-top:2rem}}
-@media(max-width:480px){.wrap{width:calc(100% - 1.5rem)}.nav,.nav nav{gap:.6rem}.nav-detail{display:none}.accounts{grid-template-columns:1fr}.hero-card{padding:1rem}.payment-header,.card-top{gap:.45rem}.workspace{padding-top:1.5rem}}
+@media(max-width:480px){.wrap{width:calc(100% - 1.5rem)}.nav,.nav nav{gap:.6rem}.nav-detail{display:none}.accounts{grid-template-columns:1fr}.hero-visual{padding-left:1rem}.hero-visual>img{height:300px}.hero-card{padding:.85rem}.ledger-guide>div{padding:.6rem .5rem}.ledger-guide strong{font-size:.76rem}.ledger-guide span{font-size:.7rem}.payment-header,.card-top{gap:.45rem}.workspace{padding-top:1.5rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

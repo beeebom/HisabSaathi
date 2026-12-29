@@ -6,6 +6,7 @@ import api from './api/sarvam.mjs';
 const files = {
   '/':['index.html','text/html'], '/ledger.html':['ledger.html','text/html'],
   '/style.css':['style.css','text/css'], '/app.mjs':['app.mjs','text/javascript'], '/ledger.mjs':['ledger.mjs','text/javascript'],
+  '/kirana-shop.png':['kirana-shop.png','image/png'],
 };
 const port = Number(process.env.PORT || 3000);
 createServer(async (req,res) => {
