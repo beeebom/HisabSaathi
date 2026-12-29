@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   seed, candidates, confirmPayment, history, addCredit, addPayment, fromNote, sampleNote, parseAmount,
+  emptyLedger, restoreBackup, statementCSV,
 } from '../public/ledger.mjs';
 import {handle} from '../api/sarvam.mjs';
 
@@ -17,6 +18,24 @@ test('review is read-only, retries are idempotent, and histories stay separate',
   assert.deepEqual(history(restarted,'ramesh').map(entry=>entry.amount),[50000,-20000]);
   assert.deepEqual(history(restarted,'meena').map(entry=>entry.amount),[85000]);
   assert.throws(()=>confirmPayment(restarted,{...review,credit:'household'}),/changed/);
+});
+
+test('a new shop can move its confirmed ledger between devices and export a statement',()=>{
+  const shop=emptyLedger();
+  const id=addCredit(shop,{customer:'Kiran',description:'=Rice, "large"',amount:'500.50'});
+  const payment=addPayment(shop,{reference:'UPI123',amount:'200'});
+  confirmPayment(shop,{payment,credit:shop.credits[0].id,before:50050,amount:20000,note:'Rice'});
+  const backup=JSON.parse(JSON.stringify({format:'hisabsaathi-v1',ledger:shop}));
+  const restored=emptyLedger();
+  restoreBackup(restored,backup);
+  assert.deepEqual(restored,shop);
+  assert.match(statementCSV(restored,id),/300\.50$/);
+  assert.ok(statementCSV(restored,id).includes(`"'=Rice, ""large"""`));
+  assert.throws(()=>restoreBackup(restored,backup),/empty ledger/);
+  backup.ledger.payments[0].amount=90000;
+  const target=emptyLedger();
+  assert.throws(()=>restoreBackup(target,backup),/valid HisabSaathi/);
+  assert.deepEqual(target,emptyLedger());
 });
 
 test('manual entries support multiple customers, paise and stale-review protection',()=>{

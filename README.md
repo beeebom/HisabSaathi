@@ -4,13 +4,11 @@
 
 [Try the multi-customer ledger](https://hisabsaathi-delta.vercel.app/) · [Try the voice demo](https://hisabsaathi-shop-b4f27.mixedtick1024.chatgpt.site/) · [Watch the 48-second walkthrough](https://raw.githubusercontent.com/beeebom/HisabSaathi/main/docs/hisabsaathi-demo.mp4)
 
-## Try Ramesh’s repayment
+## Shop ledger
 
-1. Open the ledger and choose **Try Ramesh’s repayment**. The sample inbox contains a ₹200 payment.
-2. Use the sample note: “Ye Ramesh bhai ke kal ke udhaar ka hai.” Review Ramesh’s ₹500 grocery credit and the proposed ₹300 remainder.
-3. Confirm the repayment and refresh. Ramesh’s history shows both the original credit and the repayment. Open another customer to see their separate history.
+Open the ledger to start with an empty shop. Add customer credits, record received payments, and review each repayment before saving. Download a customer statement as CSV or back up the whole ledger and restore it in an empty browser workspace. Existing entries stay on the current browser and device.
 
-The Vercel ledger stores entries in the current browser and accepts manually recorded payments. Soundbox and payment gateway ingestion are planned. The separate voice demo lets visitors test Sarvam without signing in.
+Dictation uses Sarvam when configured or a supported browser speech service. A separate [cloud ledger](https://hisabsaathi-shop-b4f27.mixedtick1024.chatgpt.site/shop) supports signed-in users. Soundbox and gateway ingestion are planned.
 
 ## Speech and language support
 

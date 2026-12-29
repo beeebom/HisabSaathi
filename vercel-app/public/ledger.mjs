@@ -1,4 +1,5 @@
 export const storageKey = 'hisabsaathi.ledger.v1';
+export const emptyLedger = () => ({customers:[], credits:[], payments:[]});
 export const sampleNote = 'Ye Ramesh bhai ke kal ke udhaar ka hai.';
 export const languages = {
   'bn-IN':'Bengali', 'gu-IN':'Gujarati', 'hi-IN':'Hindi', 'kn-IN':'Kannada', 'ml-IN':'Malayalam',
@@ -105,4 +106,53 @@ export function confirmPayment(state, review) {
   payment.confirmedDate = today();
   payment.note = review.note;
   return credit.customer;
+}
+
+export function restoreBackup(current, backup) {
+  if (current.customers.length || current.credits.length || current.payments.length)
+    throw Error('Restore into an empty ledger to keep existing entries safe.');
+  const invalid = () => { throw Error('This file is not a valid HisabSaathi backup.'); };
+  const data = backup?.ledger;
+  if (backup?.format !== 'hisabsaathi-v1' || !data) invalid();
+  const validText = (value,max) => typeof value === 'string' && value.trim().length > 0 && value.length <= max;
+  const validDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().startsWith(value+'T');
+  const validAmount = value => Number.isInteger(value) && value > 0 && value <= 999999999;
+  for (const key of ['customers','credits','payments']) {
+    const rows=data[key];
+    if (!Array.isArray(rows) || rows.some(row=>!validText(row?.id,100)) ||
+        new Set(rows.map(row=>row.id)).size !== rows.length) invalid();
+  }
+  const customers=new Set(), names=new Set(), references=new Set(), balances=new Map();
+  for (const person of data.customers) {
+    if (!validText(person.name,80) || names.has(clean(person.name)) || !Array.isArray(person.aliases) ||
+        person.aliases.some(alias=>!validText(alias,80))) invalid();
+    customers.add(person.id); names.add(clean(person.name));
+  }
+  for (const credit of data.credits) {
+    if (!customers.has(credit.customer) || !validText(credit.description,120) ||
+        !validAmount(credit.amount) || !validDate(credit.date)) invalid();
+    balances.set(credit.id,credit.amount);
+  }
+  for (const payment of data.payments) {
+    if (!validText(payment.reference,100) || references.has(clean(payment.reference)) ||
+        !validAmount(payment.amount) || !validDate(payment.date)) invalid();
+    references.add(clean(payment.reference));
+    if (payment.credit !== undefined) {
+      if (!balances.has(payment.credit) || balances.get(payment.credit)<payment.amount || !validDate(payment.confirmedDate)) invalid();
+      balances.set(payment.credit,balances.get(payment.credit)-payment.amount);
+    }
+  }
+  Object.assign(current,{customers:data.customers,credits:data.credits,payments:data.payments});
+}
+
+export function statementCSV(state,id) {
+  const cell = value => '"'+String(value).replace(/^[\s]*[=+@-]/,match=>"'"+match).replaceAll('"','""')+'"';
+  let balance=0;
+  const rows=history(state,id).map(entry=>{
+    balance+=entry.amount;
+    return [entry.date,cell(entry.label),entry.amount>0?(entry.amount/100).toFixed(2):'',
+      entry.amount<0?(-entry.amount/100).toFixed(2):'',(balance/100).toFixed(2)].join(',');
+  });
+  return ['Date,Entry,Credit INR,Repayment INR,Balance INR',...rows].join('\r\n');
 }

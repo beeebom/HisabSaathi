@@ -1,6 +1,6 @@
 # How a repayment is saved
 
-The [Vercel app](../vercel-app/README.md) starts with a fictional incoming payment. A shopkeeper can also record a payment they have already received by entering its reference and amount.
+The [Vercel app](../vercel-app/README.md) opens an empty ledger for a new shop. The shopkeeper records a payment they have already received by entering its reference and amount.
 
 1. **Explain.** The shopkeeper types a note, records one when live speech is enabled, or chooses a customer. Recorded speech goes through Saaras and the transcript can be edited.
 2. **Review.** The app checks the suggested customer against their open credits. If several entries fit, the shopkeeper picks one. The preview shows the original outstanding amount, repayment and projected remainder.

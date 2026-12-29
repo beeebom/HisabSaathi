@@ -1,8 +1,6 @@
 # HisabSaathi for Vercel
 
-HisabSaathi records received payments against customer credit. The landing page opens a story with a fictional ₹200 payment for Ramesh’s ₹500 grocery credit. Explain the payment by voice or text, review the credit, then confirm. His ledger shows the original ₹500, the ₹200 repayment, and the ₹300 balance after refresh.
-
-The ledger also starts with Meena and Farah. Add another customer’s credit or enter a different payment reference to try a separate journey. Review never changes a balance. Confirmation applies the whole payment to one credit entry. Customer records stay in the browser on the current site and device. Use fictional data in the public pilot.
+The shop ledger opens empty on a new device. Record customer credit and received payments, review each allocation, and confirm to save it. Download individual CSV statements or a JSON backup for restoration into an empty ledger. Existing browser records carry forward. Speech input uses Sarvam when configured and browser dictation where supported.
 
 ## Run locally
 
@@ -33,4 +31,4 @@ The browser sends a recorded clip to Saaras and the edited note to Sarvam 105B w
 
 ## Payment sources
 
-The sample simulates a received payment. For other payments, enter the reference and amount manually. Soundbox or payment aggregator integration is a future inbox source. A future provider event should be verified and deduplicated before it becomes a pending payment. Allocation still requires an explicit review and confirmation.
+Enter the reference and amount of each received payment manually. Soundbox or payment aggregator integration is a future inbox source. A future provider event should be verified and deduplicated before it becomes a pending payment. Allocation still requires an explicit review and confirmation.
