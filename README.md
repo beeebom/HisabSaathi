@@ -13,6 +13,7 @@
 </p>
 
 <p align="center">
+  <a href="vercel-app/README.md">Vercel app and setup</a> ·
   <a href="#at-the-counter">Demo story</a> ·
   <a href="docs/TEAM-PLAN.md">Solo build plan</a> ·
 
@@ -112,9 +113,13 @@ python examples/payment_note.py --audio path/to/note.wav
 
 The original live-verified greeting remains available with `python examples/sarvam_chat.py`. The CLI preview uses fixed sample values. The local app now reads the sample payment and balance history from SQLite.
 
+## Vercel rebuild
+
+The new black-and-purple landing page and multi-customer ledger live in [`vercel-app/`](vercel-app/README.md). Run `npm start` inside that directory to try the sample story and manual inbox. For Vercel set the Root Directory to `vercel-app`. The deployment guide covers the optional Sarvam and Redis environment variables.
+
 ## Live pilot and demo
 
-Open the [hosted pilot](https://hisabsaathi-shop-b4f27.mixedtick1024.chatgpt.site) to create a private ledger after signing in. The pilot supports manual matching. The [demo video](docs/hisabsaathi-demo.mp4) shows the local Sarvam flow from a typed Hinglish note through confirmation to a spoken receipt.
+Open the [hosted pilot](https://hisabsaathi-shop-b4f27.mixedtick1024.chatgpt.site) to try the ₹200 sample without signing in. Record or type the explanation, review Ramesh’s ₹500 credit, and confirm to see ₹300. The sample stays saved in the same browser. **Private shop ledger** opens the separate signed-in experience. The [demo video](docs/hisabsaathi-demo.mp4) shows the local Sarvam flow from a typed Hinglish note through confirmation to a spoken receipt.
 
 ### Ten Indian languages for spoken receipts
 

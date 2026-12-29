@@ -1,4 +1,5 @@
 import {page} from './page.mjs';
+import {demoPage} from './demo.mjs';
 
 class Problem extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -60,11 +61,11 @@ async function provider(env, owner, path, body) {
     return await res.json();
   } catch { throw new Problem(503,'Sarvam is unavailable. Retry or select a customer manually.'); }
 }
-async function interpret(env, owner, value, expected) {
+async function interpret(env, owner, value, expected, day=isoDay()) {
   const system = 'Read a shop note in any Indian language. Return JSON with exactly intent, customer and date. ' +
     'Intent is repayment only for an explicit payment of earlier credit, balance for a balance question, otherwise unclear. ' +
     'Customer is the named person without honorifics or null. Date is the credit date as YYYY-MM-DD when specified or null. ' +
-    'Do not guess uncertain names or dates. Shop day in India is ' + isoDay() + '.';
+    'Do not guess uncertain names or dates. "Kal ke udhaar ka hai" refers to yesterday’s credit. Shop day in India is ' + day + '.';
   const reply = await provider(env,owner,'v2/chat/completions',JSON.stringify({
     model:'sarvam-105b-conversations',temperature:0,max_tokens:512,response_format:{type:'json_object'},
     messages:[{role:'system',content:system},{role:'user',content:value}]
@@ -165,9 +166,37 @@ async function balance(db,owner,id) {
     entries:entries.results.map(({date,label,ref,delta_paise})=>({date,label,ref,delta_paise}))};
 }
 
+async function transcribe(request, env, owner) {
+  const mime = (request.headers.get('Content-Type')||'').split(';')[0].trim().toLowerCase();
+  if (!['audio/webm','audio/mp4','audio/wav'].includes(mime)) throw new Problem(415,'Use WebM, MP4 or WAV audio.');
+  const blob = await bytes(request,5*1024*1024), form = new FormData();
+  form.set('file',blob.slice(0,blob.size,mime),'recording.'+mime.split('/')[1]);
+  form.set('model','saaras:v4'); form.set('mode','codemix');
+  const result = await provider(env,owner,'speech-to-text',form);
+  if (!result?.transcript?.trim()) throw new Problem(400,'No speech detected. Retry or type your note.');
+  return json({text:result.transcript.trim(),language:result.language_code||'unknown'});
+}
+
 async function route(request,env) {
   const url = new URL(request.url), path = url.pathname, get = request.method === 'GET';
-  if (get && path === '/') return new Response(page,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+  if (get && (path === '/' || path === '/shop')) return new Response(path === '/' ? demoPage : page,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+  if (get && path === '/api/demo/mode') return json({live:!!env.SARVAM_API_KEY && !!env.DB});
+  if (request.method === 'POST' && ['/api/demo/transcribe','/api/demo/match'].includes(path)) {
+    if (request.headers.get('Origin') !== url.origin) throw new Problem(403,'Open the demo on its own site.');
+    if (!env.SARVAM_API_KEY || !env.DB) throw new Problem(503,'Live voice and AI are temporarily unavailable.');
+    const quota = 'public-sample-demo';
+    if (path.endsWith('/transcribe')) return transcribe(request,env,quota);
+    if (request.headers.get('Content-Type')?.split(';')[0] !== 'application/json') throw new Problem(415,'Send JSON.');
+    let b;
+    try { b=JSON.parse(await (await bytes(request,4096)).text()); } catch (error) {
+      if (error instanceof Problem) throw error;
+      throw invalid();
+    }
+    fields(b,['text']);
+    const hint = await interpret(env,quota,text(b.text,500),'repayment','2026-12-27');
+    const name = hint?.name.toLowerCase();
+    return json({matched:['ramesh','रमेश'].includes(name) && (!hint.date || hint.date==='2026-12-26')});
+  }
   if (!path.startsWith('/api/')) throw missing();
   const owner = request.headers.get('oai-authenticated-user-id');
   if (!owner) throw new Problem(401,'Sign in to open your shop ledger.');
@@ -191,13 +220,7 @@ async function route(request,env) {
   if (request.headers.get('Origin') !== url.origin) throw new Problem(403,'Open the ledger on its own site to make changes.');
   const mime = (request.headers.get('Content-Type')||'').split(';')[0].trim().toLowerCase();
   if (path==='/api/transcripts') {
-    if (!['audio/webm','audio/mp4','audio/wav'].includes(mime)) throw new Problem(415,'Use WebM, MP4 or WAV audio.');
-    const blob = await bytes(request,5*1024*1024), form = new FormData();
-    form.set('file',blob.slice(0,blob.size,mime),'recording.'+mime.split('/')[1]);
-    form.set('model','saaras:v4'); form.set('mode','codemix');
-    const result = await provider(env,owner,'speech-to-text',form);
-    if (!result?.transcript?.trim()) throw new Problem(400,'No speech detected. Retry or type your note.');
-    return json({text:result.transcript.trim(),language:result.language_code||'unknown'});
+    return transcribe(request,env,owner);
   }
   if (mime!=='application/json') throw new Problem(415,'Send a JSON request.');
   const body = await bytes(request,8192);

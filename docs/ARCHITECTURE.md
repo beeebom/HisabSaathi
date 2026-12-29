@@ -4,6 +4,8 @@
 
 ## Runtime
 
+The hosted home page opens a sign-in-free fictional repayment. The visitor sends the explanation to Saaras and 105B through the hosted Worker, reviews the seeded ₹500 credit, and confirms the sample. The browser stores the confirmation locally and shows both entries when reopened on that browser. The public endpoints share a daily allowance of 60 Sarvam requests. The separate `/shop` route continues to require account identity for its private ledger.
+
 Use Python 3.12, the existing pinned Sarvam SDK, standard-library SQLite and a loopback HTTP server for the demo. The browser calls relative `/api` URLs with `fetch`. Keep the key server-side and serve static files only from `web/` once the browser UI is implemented. Keep the database and root `.env` outside that directory. Public deployment and a verified merchant feed require a separate design.
 
 ## System flow

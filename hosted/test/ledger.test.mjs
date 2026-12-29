@@ -6,7 +6,7 @@ import worker from '../src/worker.mjs';
 const migration = readFileSync(new URL('../drizzle/0000_shop_ledger.sql', import.meta.url), 'utf8');
 
 // The Worker issues the same SQL as on D1. A batch commits or rolls back as a unit.
-function openLedger(t) {
+function openLedger(t, secret) {
   const sqlite = new DatabaseSync(':memory:');
   sqlite.exec('PRAGMA foreign_keys=ON');
   sqlite.exec(migration);
@@ -41,6 +41,7 @@ function openLedger(t) {
       }
     },
   } };
+  if (secret) env.SARVAM_API_KEY = secret;
   return async (owner, path, payload) => {
     const headers = new Headers({ Origin: 'https://ledger.example' });
     if (owner) headers.set('oai-authenticated-user-id', owner);
@@ -58,6 +59,21 @@ test('anonymous visitors cannot open a private ledger', async t => {
   const api = openLedger(t);
   const result = await api(null, '/api/shop');
   assert.equal(result.status, 401);
+});
+
+test('the sign-in-free sample uses a shared daily quota and no private shop rows', async t => {
+  const api = openLedger(t, 'test-secret');
+  const fetchMock = t.mock.method(globalThis, 'fetch', async () => Response.json({
+    choices:[{message:{content:JSON.stringify({intent:'repayment',customer:'Ramesh',date:'2026-12-26'})}}],
+  }));
+  assert.deepEqual((await api(null, '/api/demo/mode')).body, {live:true});
+  for (let i=0; i<60; i++) {
+    const result = await api(null, '/api/demo/match', {text:'Ramesh paid old credit'});
+    assert.deepEqual(result, {status:200,body:{matched:true}});
+  }
+  assert.equal((await api(null, '/api/demo/match', {text:'Ramesh paid old credit'})).status, 429);
+  assert.equal(fetchMock.mock.callCount(), 60);
+  assert.equal((await api(null, '/api/shop')).status, 401);
 });
 
 const credit = { request_id: 'credit-01', customer: 'Ramesh', description: 'Groceries',

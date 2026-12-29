@@ -1,0 +1,10 @@
+{
+  "name": "hisabsaathi",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.x" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env.local dev.mjs",
+    "test": "node --test"
+  }
+}
