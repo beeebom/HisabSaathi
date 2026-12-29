@@ -17,7 +17,7 @@ class LedgerReads(unittest.TestCase):
             database = Path(directory) / "demo.sqlite3"
             self.check_server(database, "pending", 50000, [("cr1", 50000)])
 
-            # Populate a saved row directly until the confirmation route exists.
+            # Seed a confirmed repayment to test restart persistence independently of the write API.
             with closing(connect(database)) as db, db:
                 db.execute("INSERT INTO allocations VALUES ('DEMO-042', 'cr1', 'Test note')")
 
