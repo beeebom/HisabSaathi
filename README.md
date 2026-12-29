@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>Aapki dukaan ka digital saathi</strong><br>
-  A smart memory ledger for India's small shops
+  A voice ledger for India's small shops
 </p>
 
 <p align="center">
@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="#at-the-counter">Demo story</a> ·
-  <a href="docs/TEAM-PLAN.md">Team and release gates</a> ·
+  <a href="docs/TEAM-PLAN.md">Solo build plan</a> ·
 
   <a href="#quickstart">Run the note preview</a> ·
   <a href="docs/PRD.md">Product plan</a> ·
@@ -30,7 +30,7 @@ At a busy kirana counter, one customer buys groceries and another pays off an ol
 
 ### Building milestone · December 27
 
-A shopkeeper can preview a fictional repayment and listen to a sample balance in Hindi or Marathi. These two CLI examples use the same fictional ₹500 credit and ₹200 payment. Confirmation and persistent ledger history are upcoming milestones.
+A shopkeeper can preview a fictional repayment and listen to a sample balance in Hindi or Marathi. These two CLI examples use the same fictional ₹500 credit and ₹200 payment. The local browser demo now previews typed repayments, confirms once and displays persistent ledger history.
 
 | Product | Reproducible evidence |
 | --- | --- |
@@ -110,19 +110,54 @@ For speech, record a note of at most 30 seconds in a [Saaras supported language]
 python examples/payment_note.py --audio path/to/note.wav
 ```
 
-The original live-verified greeting remains available with `python examples/sarvam_chat.py`. The preview is an early API demo; matching against stored entries, confirmation, duplicate protection and balance history are the next build steps.
+The original live-verified greeting remains available with `python examples/sarvam_chat.py`. The CLI preview uses fixed sample values. The local app now reads the sample payment and balance history from SQLite.
+
+## Live pilot and demo
+
+Open the [hosted pilot](https://hisabsaathi-shop-b4f27.mixedtick1024.chatgpt.site) to create a private ledger after signing in. The pilot supports manual matching. The [demo video](docs/hisabsaathi-demo.mp4) shows the local Sarvam flow from a typed Hinglish note through confirmation to a spoken receipt.
+
+### Ten Indian languages for spoken receipts
+
+The local app uses Sarvam Translate and Bulbul to generate spoken receipts from the saved balance. All ten links below are verified WAV outputs for the fictional ₹300 balance.
+
+| Language | Sample | Language | Sample |
+| --- | --- | --- | --- |
+| Bengali | [Audio](docs/receipts/bn-IN.wav) | Gujarati | [Audio](docs/receipts/gu-IN.wav) |
+| Hindi | [Audio](docs/receipts/hi-IN.wav) | Kannada | [Audio](docs/receipts/kn-IN.wav) |
+| Malayalam | [Audio](docs/receipts/ml-IN.wav) | Marathi | [Audio](docs/receipts/mr-IN.wav) |
+| Odia | [Audio](docs/receipts/od-IN.wav) | Punjabi | [Audio](docs/receipts/pa-IN.wav) |
+| Tamil | [Audio](docs/receipts/ta-IN.wav) | Telugu | [Audio](docs/receipts/te-IN.wav) |
+
+Run `python app.py --live`, confirm the sample repayment, select a language under the saved balance and choose **Generate spoken receipt**. The amount comes from SQLite.
 
 ## V1 development and tests
 
-Use Python 3.12 with the SDK above. Copy the blank [.env.example](.env.example) to .env only on a fresh checkout and configure SARVAM_API_KEY locally. Keep the key on the server. To exercise the existing examples offline through mocks:
+The hosted pilot lives in [hosted/](hosted/). It starts with an empty ledger for each signed-in shopkeeper. Add credit, record a received payment with its reference, and review the customer and credit entry before linking it. Balances and history follow the account across devices. Recorded payments are entered manually.
+
+Run `node --test hosted/test/ledger.test.mjs` with Node 24 to exercise the hosted Worker and its SQL migration locally. Run `node hosted/build.mjs` to produce the Sites Worker bundle. The hosted app uses the Sites sign-in and D1 database bindings. Voice and AI are optional and use the hosted `SARVAM_API_KEY` secret when configured.
+
+Use Python 3.12. Phase 1 seeds a local SQLite database on startup and needs no API key or third-party packages.
+
+~~~powershell
+python app.py
+~~~
+
+Open http://127.0.0.1:8000/ and review the prefilled sample note. Cancel to leave ₹500 outstanding, or confirm to see the ₹300 balance and its two source entries. Phase 2 supports the sample English and Hinglish notes with offline rules. For live speech and free-form notes, install the pinned SDK, configure SARVAM_API_KEY and run `python app.py --live`. Record a note for up to 30 seconds or type it. Review the transcript before submitting. After confirmation, record or type a balance question to see the saved entries. Live mode sends submitted notes and recordings to Sarvam. In another terminal, read the fictional ₹200 payment and Ramesh’s ₹500 balance.
+
+~~~powershell
+Invoke-RestMethod http://127.0.0.1:8000/api/payments/DEMO-042
+Invoke-RestMethod http://127.0.0.1:8000/api/customers/cu1/balance
+~~~
+
+The default database is `hisabsaathi.sqlite3` next to `app.py`. To start with a fresh seed, pass `--db` an unused path. For example, use `python app.py --db "$env:TEMP/hisabsaathi-$([guid]::NewGuid()).sqlite3"`. Use `--port` when running a second instance.
+
+Install the SDK above to run the full offline test discovery, including the mocked CLI test. For live Sarvam examples, copy [.env.example](.env.example) to `.env` on a fresh checkout and set `SARVAM_API_KEY` there.
 
 ~~~sh
 python -m unittest discover -s tests -v
 ~~~
 
-The mobile app, HTTP server and database seed/reset command are pending. Running app.py prints a setup message. The CLI uses fictional sample values and does not create a database. For V1, Satyam will provide a disposable demo database reset command and idempotent seed; Adity will provide explicit fixture and live browser modes. Fixture responses follow the API contract. Live mode must surface service failures. Publish the final run, reset and mode-selection commands here once implemented.
-
-Once a local HTTP implementation exists, start it against an isolated fresh demo seed with a repeatable interpreter response for the canonical note. Set HISAB_TEST_PORT to its loopback port to opt into the integration tests. **Reset to the fresh fixture before each command**; the journey test confirms the synthetic payment.
+The opt-in full-journey tests cover preview, confirmation and balance questions. Start the offline server with a fresh `--db` path for each run and set `HISAB_TEST_PORT` to its loopback port. The journey test confirms the synthetic payment.
 
 ~~~powershell
 $env:HISAB_TEST_PORT = '8000'
@@ -130,4 +165,4 @@ python tests/test_v1_http.py V1Journey.test_invalid_confirmation
 python tests/test_v1_http.py V1Journey.test_journey_and_retries
 ~~~
 
-Use only fictional data for public testing; verify HTTPS microphone permission and persistence before sharing a mobile demo. See the [release gates and ownership](docs/TEAM-PLAN.md).
+Use only fictional data for public testing. Verify HTTPS microphone permission and persistence before sharing a mobile demo. See the [solo build plan](docs/TEAM-PLAN.md).
