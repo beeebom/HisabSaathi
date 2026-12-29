@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100e15">
+  <title>Shop ledger · HisabSaathi</title><link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <header class="site-header"><div class="wrap nav">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true">ह</span>HisabSaathi</a>
+    <nav aria-label="Ledger"><a href="/#story">How it works</a></nav>
+  </div></header>
+  <main class="wrap workspace">
+    <div class="workspace-title"><div><p class="eyebrow">Your khata</p><h1>Shop ledger</h1><p>Sample records included. Entries are saved in this browser.</p></div>
+      <div class="actions"><button class="button outline" id="add-credit">Add credit</button><button class="button primary" id="add-payment">Record payment</button></div>
+    </div>
+    <div class="dashboard">
+      <aside class="accounts">
+        <section class="panel"><div class="panel-head"><h2>Customers</h2><strong id="outstanding"></strong></div><div id="customers" class="list"></div></section>
+        <section class="panel"><div class="panel-head"><h2>Payment inbox</h2><span id="pending-count" class="tag"></span></div><div id="payments" class="list"></div><p class="micro panel-note">Payments are recorded manually.</p></section>
+      </aside>
+      <section class="panel work" aria-labelledby="work-title">
+        <div class="panel-head"><h2 id="work-title">Link a payment</h2><span id="payment-source" class="tag" hidden></span></div>
+        <div id="journey" hidden>
+          <ol id="steps" class="steps"><li>Received</li><li>Explain</li><li>Review</li><li>Saved</li></ol>
+          <div class="payment-header"><div><small id="reference"></small><strong id="payment-amount"></strong></div><span id="payment-status" class="tag"></span></div>
+          <form id="explain" hidden>
+            <label for="note">What was this payment for?</label>
+            <textarea id="note" rows="3" maxlength="500" placeholder="e.g. Ramesh paid for yesterday’s groceries on credit."></textarea>
+            <div class="actions"><button class="button outline" type="button" id="record" hidden>Record voice note</button><button class="button plain" type="button" id="use-note" hidden>Use sample note</button></div>
+            <div class="manual"><label for="manual">Or choose a customer directly</label><select id="manual"></select></div>
+            <button class="button primary" id="find">Find matching credit</button>
+          </form>
+          <section id="review" hidden aria-labelledby="review-title">
+            <p class="eyebrow" id="match-source"></p><h3 id="review-title">Review the repayment</h3>
+            <label for="choices">Credit entry</label><select id="choices"></select>
+            <dl class="numbers"><div><dt>Credit outstanding</dt><dd id="before"></dd></div><div><dt>Payment received</dt><dd id="deduction"></dd></div><div class="after"><dt>Remaining on this entry</dt><dd id="after"></dd></div></dl>
+            <div class="actions"><button class="button primary" id="confirm">Confirm repayment</button><button class="button outline" id="back">Back to note</button></div>
+          </section>
+        </div>
+        <section id="history" hidden aria-labelledby="customer-title">
+          <p class="eyebrow" id="history-status"></p><h3 id="customer-title"></h3>
+          <div class="history-total"><span>Remaining balance</span><strong id="balance"></strong></div>
+          <ul id="entries" class="entries"></ul>
+          <form id="receipt" hidden><label for="language">Spoken receipt language</label><select id="language"></select><button class="button outline">Generate receipt</button><audio id="audio" controls hidden></audio></form>
+        </section>
+        <p id="notice" class="notice" role="status"></p>
+      </section>
+    </div>
+  </main>
+  <dialog id="editor" aria-labelledby="dialog-title"><div class="panel-head"><h2 id="dialog-title"></h2><button class="button plain" id="close" type="button">Close</button></div>
+    <form id="credit-form" hidden>
+      <label for="customer-name">Customer name</label><input id="customer-name" name="customer" list="names" maxlength="80" required><datalist id="names"></datalist>
+      <label for="description">Credit description</label><input id="description" name="description" maxlength="120" required placeholder="e.g. Groceries">
+      <label for="credit-amount">Amount in rupees</label><input id="credit-amount" name="amount" inputmode="decimal" required>
+      <button class="button primary">Save credit</button>
+    </form>
+    <form id="payment-form" hidden>
+      <label for="payment-reference">Payment reference</label><input id="payment-reference" name="reference" maxlength="100" required>
+      <label for="received-amount">Amount received in rupees</label><input id="received-amount" name="amount" inputmode="decimal" required>
+      <button class="button primary">Add to inbox</button>
+    </form><p id="form-error" role="status"></p>
+  </dialog>
+</body>
+</html>
