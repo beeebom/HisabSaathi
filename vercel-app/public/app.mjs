@@ -1,5 +1,5 @@
 import {
-  storageKey, sampleNote, languages, money, seed, addCredit, addPayment,
+  storageKey, sampleNote, languages, money, emptyLedger, restoreBackup, statementCSV, addCredit, addPayment,
   history, candidates, byName, fromNote, confirmPayment,
 } from './ledger.mjs';
 
@@ -8,11 +8,12 @@ const text = (tag,value) => Object.assign(document.createElement(tag),{textConte
 const amount = paise => money.format(paise/100);
 const notice = value => { el('notice').textContent=value; };
 const params = new URLSearchParams(location.search);
+const Recognition=window.SpeechRecognition || window.webkitSpeechRecognition;
 let state, paymentId, customerId, choices, live=false, busy=false, receiptUrl;
 
 function read() {
   const saved = localStorage.getItem(storageKey);
-  return saved ? JSON.parse(saved) : seed();
+  return saved ? JSON.parse(saved) : emptyLedger();
 }
 
 async function update(change) {
@@ -42,7 +43,8 @@ function selectPayment(id, clear=true) {
   choices = null;
   if (clear) { el('note').value=''; el('manual').value=''; notice(''); }
   const url = new URL(location.href);
-  url.searchParams.set('payment',id);
+  if (id) url.searchParams.set('payment',id);
+  else url.searchParams.delete('payment');
   window.history.replaceState(null,'',url);
 }
 
@@ -99,7 +101,9 @@ function render() {
   el('history').hidden=true;
   el('journey').hidden=!!customerId || !payment;
   el('payment-source').hidden=el('journey').hidden;
-  el('work-title').textContent=customerId?'Customer balance':'Link a payment';
+  el('work-title').textContent=customerId?'Customer balance':payment?'Link a payment':'Your shop ledger';
+  el('empty').hidden=!!customerId || !!payment;
+  el('restore').hidden=!!(state.customers.length || state.credits.length || state.payments.length);
   if (customerId) { showHistory(customerId,false); return; }
   if (!payment) return;
   el('payment-source').textContent=payment.sample?'Sample payment':'Manual payment';
@@ -107,7 +111,8 @@ function render() {
   el('payment-amount').textContent=amount(payment.amount);
   el('payment-status').textContent=payment.credit?'Confirmed':'Pending';
   el('use-note').hidden=!payment.sample;
-  el('record').hidden=!live;
+  el('record').hidden=!live && !Recognition;
+  el('dictation').hidden=live || !Recognition;
   el('explain').hidden=!!payment.credit || !!choices;
   el('review').hidden=!choices || !!payment.credit;
   [...el('steps').children].forEach((item,index)=>{
@@ -204,6 +209,20 @@ el('confirm').onclick=()=>run(async()=>{
 });
 
 async function record() {
+  if (!live && Recognition) {
+    const speech=new Recognition();
+    speech.lang=el('dictation-language').value;
+    const transcript=await new Promise((resolve,reject)=>{
+      speech.onresult=event=>resolve(event.results[0][0].transcript);
+      speech.onerror=()=>reject(Error('Dictation was unavailable. Type the note or choose the customer.'));
+      speech.onend=()=>resolve('');
+      notice('Listening for your payment note…');
+      speech.start();
+    });
+    if (transcript) el('note').value=transcript.slice(0,500);
+    notice(transcript?'Review the transcript before matching.':'No speech detected. Try again or type the note.');
+    return;
+  }
   const mime=['audio/webm','audio/mp4'].find(type=>window.MediaRecorder?.isTypeSupported(type));
   if (!mime || !navigator.mediaDevices) throw Error('Recording is unavailable here. Type your explanation instead.');
   let stream;
@@ -235,6 +254,8 @@ async function record() {
 }
 
 el('record').onclick=()=>run(record);
+el('dictation-language').replaceChildren(...Object.entries({'en-IN':'English (India)',...languages}).map(([code,name])=>new Option(name,code)));
+el('dictation-language').value='hi-IN';
 el('language').replaceChildren(...Object.entries(languages).map(([code,name])=>new Option(name,code)));
 el('language').value='hi-IN';
 el('receipt').onsubmit=event=>{
@@ -283,14 +304,45 @@ for (const [kind,add] of [['credit',addCredit],['payment',addPayment]]) {
 
 el('work-title').tabIndex=-1;
 el('customer-title').tabIndex=-1;
+function download(name,content,type) {
+  const url=URL.createObjectURL(new Blob([content],{type}));
+  const link=document.createElement('a');
+  link.href=url; link.download=name; link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+el('backup').onclick=()=>run(()=>{
+  download('hisabsaathi-backup.json',JSON.stringify({format:'hisabsaathi-v1',ledger:read()}),'application/json');
+});
+el('statement').onclick=()=>run(()=>{
+  const current=read();
+  const payment=current.payments.find(entry=>entry.id===paymentId);
+  const id=customerId || current.credits.find(entry=>entry.id===payment?.credit)?.customer;
+  const person=current.customers.find(entry=>entry.id===id);
+  if (person) download(person.name+'-statement.csv','\uFEFF'+statementCSV(current,id),'text/csv;charset=utf-8');
+});
+el('restore').onclick=()=>el('backup-file').click();
+el('backup-file').onchange=()=>run(async()=>{
+  const input=el('backup-file'), file=input.files[0];
+  input.value='';
+  if (!file) return;
+  if (file.size>12*1024*1024) throw Error('This backup exceeds the 12 MB import limit.');
+  let backup;
+  try { backup=JSON.parse(await file.text()); } catch { throw Error('Choose a HisabSaathi JSON backup.'); }
+  await update(current=>restoreBackup(current,backup));
+  selectPayment(state.payments.find(entry=>!entry.credit)?.id);
+  if (!paymentId) customerId=state.customers[0]?.id;
+  render(); notice('Ledger restored.');
+});
 try {
   await update(()=>{});
-  const initial=params.get('payment') || (params.has('story')?'sample':null);
-  selectPayment(state.payments.some(payment=>payment.id===initial)?initial:state.payments[0].id);
+  const initial=params.get('payment');
+  selectPayment(state.payments.some(payment=>payment.id===initial)?initial:state.payments.find(entry=>!entry.credit)?.id);
+  if (!paymentId) customerId=state.customers[0]?.id;
   render();
   fetch('/api/sarvam').then(response=>response.json()).then(data=>{
     live=!!data.live;
-    el('record').hidden=!live;
+    el('record').hidden=!live && !Recognition;
+    el('dictation').hidden=live || !Recognition;
     el('receipt').hidden=!live;
   }).catch(()=>{});
 } catch {
