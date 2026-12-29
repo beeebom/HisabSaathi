@@ -111,7 +111,6 @@ function render() {
   el('payment-amount').textContent=amount(payment.amount);
   el('payment-status').textContent=payment.credit?'Confirmed':'Pending';
   el('use-note').hidden=!payment.sample;
-  el('record').hidden=!live && !Recognition;
   el('dictation').hidden=live || !Recognition;
   el('explain').hidden=!!payment.credit || !!choices;
   el('review').hidden=!choices || !!payment.credit;
@@ -209,16 +208,27 @@ el('confirm').onclick=()=>run(async()=>{
 });
 
 async function record() {
+  if (!live && !Recognition) throw Error('Voice is unavailable in this browser. You can type your explanation below.');
   if (!live && Recognition) {
     const speech=new Recognition();
     speech.lang=el('dictation-language').value;
-    const transcript=await new Promise((resolve,reject)=>{
-      speech.onresult=event=>resolve(event.results[0][0].transcript);
-      speech.onerror=()=>reject(Error('Dictation was unavailable. Type the note or choose the customer.'));
-      speech.onend=()=>resolve('');
-      notice('Listening for your payment note…');
-      speech.start();
-    });
+    const button=el('record');
+    let transcript;
+    try {
+      transcript=await new Promise((resolve,reject)=>{
+        speech.onresult=event=>resolve(event.results[0][0].transcript);
+        speech.onerror=()=>reject(Error('Dictation was unavailable. Check microphone permission or type your note.'));
+        speech.onend=()=>resolve('');
+        button.disabled=false; button.textContent='■ Stop listening'; button.setAttribute('aria-pressed','true');
+        button.onclick=()=>speech.stop();
+        el('voice-help').textContent='Listening… Speak naturally, then tap to stop.';
+        speech.start();
+      });
+    } finally {
+      button.textContent='🎙 Start speaking'; button.setAttribute('aria-pressed','false');
+      button.onclick=()=>run(record);
+      el('voice-help').textContent='Tap to speak. You can edit the words below.';
+    }
     if (transcript) el('note').value=transcript.slice(0,500);
     notice(transcript?'Review the transcript before matching.':'No speech detected. Try again or type the note.');
     return;
@@ -238,7 +248,8 @@ async function record() {
       recorder.onerror=()=>reject(Error('Recording failed. Type your explanation instead.'));
       const stop=()=>{if(recorder.state==='recording') recorder.stop();};
       recorder.start();
-      button.disabled=false;button.textContent='Stop recording';button.onclick=stop;
+      button.disabled=false;button.textContent='■ Stop listening';button.setAttribute('aria-pressed','true');button.onclick=stop;
+      el('voice-help').textContent='Listening… Speak naturally, then tap to stop.';
       timer=setTimeout(stop,20000);
       notice('Recording. The clip is sent to Saaras when you stop.');
     });
@@ -249,7 +260,8 @@ async function record() {
     notice('Transcript ready. Edit it if needed before matching.');
   } finally {
     clearTimeout(timer);stream.getTracks().forEach(track=>track.stop());
-    button.textContent='Record voice note';button.onclick=()=>run(record);
+    button.textContent='🎙 Start speaking';button.setAttribute('aria-pressed','false');button.onclick=()=>run(record);
+    el('voice-help').textContent='Tap to speak. You can edit the words below.';
   }
 }
 
@@ -339,10 +351,11 @@ try {
   selectPayment(state.payments.some(payment=>payment.id===initial)?initial:state.payments.find(entry=>!entry.credit)?.id);
   if (!paymentId) customerId=state.customers[0]?.id;
   render();
+  el('voice-help').textContent=Recognition?'Tap to speak. You can edit the words below.':'Voice is unavailable in this browser. Type your explanation below.';
   fetch('/api/sarvam').then(response=>response.json()).then(data=>{
     live=!!data.live;
-    el('record').hidden=!live && !Recognition;
     el('dictation').hidden=live || !Recognition;
+    el('voice-help').textContent=live || Recognition?'Tap to speak. You can edit the words below.':'Voice is unavailable in this browser. Type your explanation below.';
     el('receipt').hidden=!live;
   }).catch(()=>{});
 } catch {

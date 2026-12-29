@@ -23,15 +23,20 @@
       </aside>
       <section class="panel work" aria-labelledby="work-title">
         <div class="panel-head"><h2 id="work-title">Link a payment</h2><span id="payment-source" class="tag" hidden></span></div>
-        <p id="empty" hidden>Add credit to open a customer’s khata. When a payment arrives, record its amount and reference here.</p>
+        <div id="empty" class="empty-state" hidden><h3>Start with a payment</h3><p>Add customer credit, then record a payment to explain it by voice.</p></div>
         <div id="journey" hidden>
           <ol id="steps" class="steps"><li>Received</li><li>Explain</li><li>Review</li><li>Saved</li></ol>
           <div class="payment-header"><div><small id="reference"></small><strong id="payment-amount"></strong></div><span id="payment-status" class="tag"></span></div>
           <form id="explain" hidden>
-            <label for="note">What was this payment for?</label>
-            <textarea id="note" rows="3" maxlength="500" placeholder="e.g. Ramesh paid for yesterday’s groceries on credit."></textarea>
-            <div id="dictation" hidden><label for="dictation-language">Dictation language</label><select id="dictation-language"></select><small>Your browser’s speech service may process the recording.</small></div>
-            <div class="actions"><button class="button outline" type="button" id="record" hidden>Record voice note</button><button class="button plain" type="button" id="use-note" hidden>Use sample note</button></div>
+            <section class="voice-card" aria-labelledby="voice-title">
+              <div class="voice-intro"><span class="voice-icon" aria-hidden="true">♫</span><div><p class="voice-label">VOICE ASSISTANT</p><h3 id="voice-title">Tell me about this payment</h3><p>Say who paid and what credit it was for.</p></div></div>
+              <div id="dictation" hidden><label for="dictation-language">Speaking language</label><select id="dictation-language"></select><small>Your browser’s speech service may process the recording.</small></div>
+              <button class="button voice-button" type="button" id="record">🎙 Start speaking</button>
+              <p id="voice-help" class="voice-help" role="status">Checking voice availability…</p>
+            </section>
+            <label for="note">Your explanation</label>
+            <textarea id="note" rows="3" maxlength="500" placeholder="Speak above or type here, e.g. Ramesh paid for his grocery credit."></textarea>
+            <button class="button plain" type="button" id="use-note" hidden>Use sample note</button>
             <div class="manual"><label for="manual">Or choose a customer directly</label><select id="manual"></select></div>
             <button class="button primary" id="find">Find matching credit</button>
           </form>
